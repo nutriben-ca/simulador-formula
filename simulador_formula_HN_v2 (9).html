@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>Simulador Fórmula Infantil — Honduras 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Barlow',sans-serif;background:#f2f7fc;color:#1a2a3e;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#f2f7fc}::-webkit-scrollbar-thumb{background:#b8d5ea;border-radius:3px}
+.header{background:linear-gradient(135deg,#0033A1 0%,#003db8 60%,#002a90 100%);padding:28px 32px 20px;border-bottom:1px solid #e0eef8}
+.header h1{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;letter-spacing:.04em;color:#ffffff;line-height:1.1}
+.sub{font-size:.75rem;color:#4a7a9a;letter-spacing:.08em;margin-top:5px}
+.meta-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#ffffff;border:1px solid #c8dff0;border-radius:6px;padding:5px 12px;font-size:.75rem;color:#2a5a7a}
+.chip span{color:#00A0DF;font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:24px 20px}
+.ctrl-label{font-size:.7rem;font-weight:700;letter-spacing:.12em;color:#4a7a9a;margin-bottom:8px;text-transform:uppercase}
+.tipo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.btn{cursor:pointer;border:2px solid #d0e4f5;border-radius:9px;padding:10px 14px;background:#e8f1fb;transition:all .15s;text-align:left;color:#1a2a3e;font-family:'Barlow',sans-serif}
+.btn:hover{border-color:#00A0DF;background:#00A0DF10}
+.btn.active{border-color:#00A0DF;background:#00A0DF18;color:#8CC8ED}
+.btn .b-icon{font-size:1.3rem;display:block;margin-bottom:4px}
+.btn .b-title{font-weight:700;font-size:.85rem;display:block;color:#1a2a3e}
+.btn .b-desc{font-size:.72rem;color:#4a7a9a;line-height:1.4;display:block;margin-top:2px}
+.present-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+.pbtn{cursor:pointer;border:2px solid #c8dff0;border-radius:8px;padding:8px 16px;background:#e8f1fb;transition:all .15s;font-family:'Barlow',sans-serif;color:#2a5a7a;font-weight:600;font-size:.8rem}
+.pbtn.active{border-color:#00A0DF;background:#00A0DF15;color:#8CC8ED}
+.present-note{font-size:.72rem;color:#5a8aaa;font-style:italic;align-self:center;max-width:280px;line-height:1.5}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{cursor:pointer;padding:8px 18px;border-radius:8px;border:none;font-family:'Barlow',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.04em;transition:all .15s;background:#eef4fa;color:#4a7a9a}
+.tab.active{background:#00A0DF;color:#fff}
+.tab:hover:not(.active){background:#e0eef8;color:#8ab}
+.cards-grid{display:grid;gap:16px;margin-bottom:20px}
+.brand-card{border-radius:14px;border:2px solid;padding:18px 16px;position:relative;overflow:hidden;transition:all .2s;box-shadow:0 2px 10px rgba(0,51,161,.08)}
+.winner-badge{position:absolute;top:10px;right:10px;border-radius:20px;padding:3px 10px;font-size:.65rem;font-weight:800;letter-spacing:.06em}
+.brand-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+.brand-name{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:800;vertical-align:middle}
+.sub-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:800;vertical-align:middle}
+.etapa-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;color:#4a7a9a;margin-bottom:3px;text-transform:uppercase}
+.prod-name{font-size:.75rem;color:#2a5a7a;margin-bottom:4px}
+.pres-tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:700;margin-bottom:6px}
+.cost-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px;background:#f0f6fb;margin-top:4px}
+.cost-label{font-size:.75rem;color:#2a5a7a}
+.cost-val{font-family:'Barlow Condensed',sans-serif;font-size:1.25rem;font-weight:800}
+.cost-sub{text-align:right;font-size:.68rem;color:#4a7a9a;margin-top:2px}
+.divider{height:1px;background:#c8dff0;margin:10px 0}
+.total-box{border-radius:10px;padding:12px 14px;border:1px solid}
+.total-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;margin-bottom:4px;text-transform:uppercase}
+.total-amount{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;line-height:1}
+.ranking{display:flex;gap:10px;flex-wrap:wrap}
+.rank-card{padding:12px 16px;border-radius:10px;min-width:150px;border:1px solid}
+.chart-wrap{padding:22px;border-radius:14px;background:#ffffff;border:1px solid #d8eaf5;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,51,161,.06)}
+.chart-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:#2a5a7a;margin-bottom:4px;text-transform:uppercase}
+.chart-sub{font-size:.72rem;color:#5a7a9a;margin-bottom:18px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{text-align:right;color:#2a4a6a;font-weight:700;font-size:.68rem;letter-spacing:.06em;padding:0 8px 10px;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid #c8dff0}
+th:first-child{text-align:left}
+td{padding:7px 8px;text-align:right;border-bottom:1px solid #d8ebf5;white-space:nowrap}
+td:first-child{text-align:left}
+td.num{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700}
+.section{display:none}.section.active{display:block}
+.hidro-note{margin-bottom:16px;padding:14px 18px;border-radius:10px;background:#071528;border:1px solid #0d3060}
+.g30-info{background:#0033A1;border:1px solid #003db8;border-radius:10px;padding:12px 16px;margin-bottom:20px}
+.g30-info-title{font-size:.68rem;font-weight:800;letter-spacing:.12em;color:#ffffff;text-transform:uppercase;margin-bottom:10px}
+.g30-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.g30-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f0f6fb;border-radius:7px;border:1px solid #d8ebf5}
+.g30-prod{font-size:.72rem;color:#ddeeff;flex:1}
+.g30-val{font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:700;color:#00A0DF}
+.insight-card{padding:14px;border-radius:10px;background:#f0f6fb;border:1px solid}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.ahorro-vs{border-radius:14px;border:2px solid;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;background:#ffffff}
+.ahorro-brand{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:800}
+.ahorro-amount{font-family:'Barlow Condensed',sans-serif;font-size:2.8rem;font-weight:800;line-height:1}
+.equiv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:16px}
+.equiv-card{background:#f0f6fb;border-radius:10px;padding:12px 14px;border:1px solid #c8dff0;text-align:center;transition:transform .15s}
+.equiv-card:hover{transform:translateY(-2px)}
+.equiv-icon{font-size:2rem;display:block;margin-bottom:6px}
+.equiv-qty{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:800;line-height:1}
+.equiv-label{font-size:.7rem;color:#2a5a7a;line-height:1.4;margin-top:4px}
+.equiv-cost{font-size:.68rem;color:#4a7a9a;margin-top:2px}
+.progress-bar-wrap{background:#eef4fa;border-radius:6px;overflow:hidden;height:8px;margin:8px 0 4px}
+.progress-bar{height:100%;border-radius:6px;transition:width .6s ease}
+.ahorro-note{font-size:.72rem;color:#4a7a9a;line-height:1.6;margin-top:14px;padding:10px 14px;background:#f0f6fb;border-radius:8px;border:1px solid #d8ebf5}
+footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72rem;color:#5a8aaa;text-align:center;line-height:1.8}
+@media(max-width:900px){.tipo-grid{grid-template-columns:repeat(3,1fr)}.cards-grid{grid-template-columns:1fr!important}.insight-grid{grid-template-columns:1fr}.g30-grid{grid-template-columns:1fr}.equiv-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div style="display:flex;align-items:center;gap:14px;max-width:1200px;margin:0 auto">
+    <div style="background:linear-gradient(135deg,#00A0DF,#0077a8);border-radius:10px;padding:8px 12px;font-size:1.8rem">🍼</div>
+    <div>
+      <h1>SIMULADOR DE GASTO EN FÓRMULA INFANTIL</h1>
+      <div class="sub">PRECIOS REALES · 19/05/2026 · FARMACIAS SIMÁN · DEL AHORRO · KIELSA · HONDURAS</div>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:10px auto 0">
+    <div class="meta-chips">
+      <div class="chip">🧪 E1: <span>600ml/día</span> · 0-6m (trad.) / 0-12m (hidro. · soya · confort)</div>
+      <div class="chip">🥣 E2: <span>500ml/día</span> · 6-12m (solo trad.)</div>
+      <div class="chip">🍽️ E3: <span>350ml/día</span> · 12-36m</div>
+      <div class="chip">📅 Horizonte: <span>36 meses</span></div>
+      <div class="chip">⚗️ g/30ml: <span>desde prospecto oficial</span></div>
+    </div>
+  </div>
+</div>
+
+<main>
+<div style="margin-bottom:20px">
+  <div class="ctrl-label">Tipo de fórmula en Etapa 1 — ¿Cuál usa el bebé?</div>
+  <div class="tipo-grid">
+    <div class="btn active" onclick="setTipo(this,'trad')"><span class="b-icon">🍼</span><span class="b-title">Tradicional</span><span class="b-desc">Bebé sano, sin problemas digestivos.</span></div>
+    <div class="btn" onclick="setTipo(this,'hidro')"><span class="b-icon">⚗️</span><span class="b-title">Hidrolizado</span><span class="b-desc">APLV o alto riesgo atópico. 0-12 meses.</span></div>
+    <div class="btn" onclick="setTipo(this,'sl')"><span class="b-icon">🚫</span><span class="b-title">Sin Lactosa</span><span class="b-desc">Intolerancia a lactosa o diarrea persistente.</span></div>
+    <div class="btn" onclick="setTipo(this,'soya')"><span class="b-icon">🌿</span><span class="b-title">Soya</span><span class="b-desc">APLV sin tolerar hidrolizado.</span></div>
+    <div class="btn" onclick="setTipo(this,'conf')"><span class="b-icon">💛</span><span class="b-title">Confort</span><span class="b-desc">Cólico, estreñimiento, regurgitación.</span></div>
+  </div>
+</div>
+
+<div>
+  <div class="ctrl-label">Presentación (solo una a la vez)</div>
+  <div class="present-row">
+    <div class="pbtn active" id="pb-grande" onclick="setPresent('grande')">🅱 GRANDE · 800-1000g<br/><small style="font-weight:400;color:#1a6a9a">Menor costo por gramo</small></div>
+    <div class="pbtn" id="pb-pequena" onclick="setPresent('pequena')">🅰 PEQUEÑA · 350-400g<br/><small style="font-weight:400;color:#6688aa">Mayor rotación en punto de venta</small></div>
+    <div class="present-note" style="color:#5a8aaa">⚠️ Fórmulas especiales (hidrolizado, SL, soya) solo existen en presentación pequeña.</div>
+  </div>
+</div>
+
+<div class="g30-info">
+  <div class="g30-info-title">⚗️ Gramos por 30ml — valores oficiales de prospecto (Analisis_precios_HN.xlsx · 19/05/2026)</div>
+  <div class="g30-grid" id="g30-display"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setTab(this,'comparativo')">📊 Comparativo por Marca</button>
+  <button class="tab" onclick="setTab(this,'grafica')">📈 Gráfica 36 Meses</button>
+  <button class="tab" onclick="setTab(this,'detalle')">🔍 Detalle Precio / g</button>
+  <button class="tab" onclick="setTab(this,'ahorro')">💡 ¿Qué hacer con el ahorro?</button>
+</div>
+
+<div id="sec-comparativo" class="section active">
+  <div id="scenario-desc" style="font-size:.8rem;color:#4a7a9a;margin-bottom:12px"></div>
+  <div id="hidro-note" class="hidro-note" style="display:none">
+    <div style="font-size:.7rem;font-weight:800;color:#00A0DF;letter-spacing:.1em;margin-bottom:8px">🌾 vs ⚗️ — DIFERENCIA CLÍNICA ENTRE LOS DOS HIDROLIZADOS DE NUTRIBEN</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div style="font-size:.75rem;font-weight:700;color:#8CC8ED;margin-bottom:4px">🌾 Arroz Hidrolizado</div><div style="font-size:.72rem;color:#2a7aaa;line-height:1.6">Proteína de arroz extensamente hidrolizada · 100% libre de proteína de leche de vaca · Indicado en APLV severa o FPIES · Sin lactosa · Sin soya.</div></div>
+      <div><div style="font-size:.75rem;font-weight:700;color:#BADDF4;margin-bottom:4px">⚗️ Hidrolizada 1</div><div style="font-size:.72rem;color:#2a7aaa;line-height:1.6">Proteína de suero extensamente hidrolizada · APLV moderada, alto riesgo atópico · Primera elección ESPGHAN en APLV mediada por IgE.</div></div>
+    </div>
+  </div>
+  <div id="brand-cards" class="cards-grid"></div>
+  <div class="chart-wrap">
+    <div class="chart-title" style="color:#2a4a6a">Ranking — Costo total 0–36 meses</div>
+    <div id="ranking-strip" class="ranking"></div>
+  </div>
+</div>
+
+<div id="sec-grafica" class="section">
+  <div class="chart-wrap">
+    <div class="chart-title">Costo total por etapa y marca</div>
+    <div class="chart-sub">Lempiras · E1 · E2 (solo trad.) · E3</div>
+    <canvas id="barChart" height="120"></canvas>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title" style="margin-bottom:14px">Tabla resumen</div>
+    <div class="tbl-wrap" id="sum-table-wrap"></div>
+  </div>
+</div>
+
+<div id="sec-detalle" class="section">
+  <div class="chart-wrap">
+    <div class="chart-title">Detalle precio por gramo de envase — Etapa 1 actual</div>
+    <div class="chart-sub" id="detalle-sub"></div>
+    <div class="tbl-wrap" id="detalle-table-wrap"></div>
+    <div class="insight-grid" id="insight-cards"></div>
+  </div>
+</div>
+
+<div id="sec-ahorro" class="section">
+  <div id="ahorro-content"></div>
+</div>
+
+<footer>
+  Precios: Analisis_precios_HN.xlsx · 19/05/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras<br/>
+  g/30ml: valores oficiales de prospecto · Soya/Confort: 12m sin E2 · Consulta pediátrica L 1,000 · Energía L 3,000/mes<br/>
+  Uso educativo — Fuerza de ventas · Comunidad médica
+</footer>
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATOS — Analisis_precios_HN.xlsx 19/05/2026
+// g30: gramos/30ml EXACTOS del prospecto (col "Preparacion")
+// ══════════════════════════════════════════════════════
+const ND = null;
+const DATOS = {
+  e1_trad:[
+    {id:"sim_t_800", marca:"Similac",  nombre:"Similac 1 5HMO",        g:800, g30:4.2, siman:1364.25,ahorro:1364.25,kielsa:ND     },
+    {id:"sim_t_350", marca:"Similac",  nombre:"Similac 1 5HMO",        g:350, g30:4.2, siman:589,    ahorro:589,    kielsa:588.83 },
+    {id:"enf_t_800", marca:"Enfamil",  nombre:"Enfamil Promental 1",   g:800, g30:4.4, siman:1356.10,ahorro:1356.10,kielsa:1356.10},
+    {id:"enf_t_400", marca:"Enfamil",  nombre:"Enfamil Promental 1",   g:400, g30:4.4, siman:670.75, ahorro:670.75, kielsa:670.75 },
+    {id:"nan_t_900", marca:"NAN",      nombre:"NAN Optipro 1",         g:900, g30:4.3, siman:920,    ahorro:920,    kielsa:920    },
+    {id:"nan_t_350", marca:"NAN",      nombre:"NAN Optipro 1",         g:350, g30:4.3, siman:408.50, ahorro:408.50, kielsa:408.50 },
+    {id:"nul_t_400", marca:"Nutrilon", nombre:"Nutrilon 1",            g:400, g30:4.6, siman:529,    ahorro:526.50, kielsa:526.50 },
+    {id:"nbn_t_800", marca:"Nutriben", nombre:"Nutriben 1 Pro Alfa",   g:800, g30:4.3, siman:890.46, ahorro:890.46, kielsa:889.99 },
+    {id:"nbn_t_400", marca:"Nutriben", nombre:"Nutriben 1 Pro Alfa",   g:400, g30:4.3, siman:550,    ahorro:528.49, kielsa:528.51 },
+  ],
+  e1_hidro:[
+    {id:"sim_h",   marca:"Similac Rice",    nombre:"Similac Rice HMO",          g:400, g30:4.52,siman:1238.50,ahorro:1238.50,kielsa:1238.33},
+    {id:"enf_h",   marca:"Nutramigen",      nombre:"Nutramigen Premium",         g:357, g30:4.5, siman:1103.35,ahorro:1103.34,kielsa:1103.35},
+    {id:"nan_h",   marca:"Alfare",          nombre:"NAN Alfare",                 g:400, g30:4.4, siman:ND,     ahorro:1031.85,kielsa:965.90 },
+    {id:"nul_h",   marca:"Nutrilon Pepti",  nombre:"Nutrilon Pepti Junior",      g:400, g30:4.2, siman:1088.50,ahorro:1088.15,kielsa:ND    },
+    {id:"nbna_h",  marca:"Nutriben Arroz",  nombre:"Nutriben Arroz Hidrolizado", g:400, g30:4.4, siman:1252.55,ahorro:1079.60,kielsa:1043.50},
+    {id:"nbnh_h",  marca:"Nutriben Hidrol", nombre:"Nutriben Hidrolizada 1",     g:400, g30:4.5, siman:951.79, ahorro:962.24, kielsa:950.20 },
+  ],
+  e1_sl:[
+    {id:"sim_sl",  marca:"Similac",  nombre:"Similac Sensitive SL",   g:375, g30:4.4, siman:705.13, ahorro:705.13, kielsa:677.44 },
+    {id:"enf_sl",  marca:"Enfamil",  nombre:"Enfamil Sin Lactosa",    g:400, g30:4.3, siman:730.60, ahorro:730.60, kielsa:730.60 },
+    {id:"nan_sl",  marca:"NAN",      nombre:"NAN Sin Lactosa",        g:400, g30:4.4, siman:469.15, ahorro:475.35, kielsa:475.35 },
+    {id:"nbn_sl",  marca:"Nutriben", nombre:"Nutriben Sin Lactosa 1", g:400, g30:4.5, siman:574.03, ahorro:574.03, kielsa:567.79 },
+  ],
+  e1_soya:[
+    {id:"sim_so",  marca:"Similac",  nombre:"Similac Isomil Soya",   g:400, g30:4.5, siman:595.83, ahorro:595.83, kielsa:595.66 },
+    {id:"nbn_so",  marca:"Nutriben", nombre:"Nutriben Soja 1",       g:400, g30:4.4, siman:618.58, ahorro:615.11, kielsa:615.50 },
+  ],
+  e1_conf:[
+    {id:"sim_c",   marca:"Similac",  nombre:"Similac Total Comfort",  g:820, g30:4.4, siman:1594.30,ahorro:1406.91,kielsa:1405.59},
+    {id:"enf_c",   marca:"Enfamil",  nombre:"Enfamil Promental CF",   g:800, g30:4.4, siman:1517.85,ahorro:1517.85,kielsa:1517.85},
+    {id:"nan_c",   marca:"NAN",      nombre:"NAN Confort",            g:800, g30:4.4, siman:1135,   ahorro:1135,   kielsa:1135   },
+    {id:"nul_c",   marca:"Nutrilon", nombre:"Omneo Nutrilon Confort", g:900, g30:4.6, siman:1222.50,ahorro:1055.30,kielsa:1055.30},
+    {id:"nbn_c",   marca:"Nutriben", nombre:"Nutriben Confort 1",     g:800, g30:4.6, siman:963.54, ahorro:1050,   kielsa:1050   },
+  ],
+  e2_trad:[
+    {id:"sim_2_800",marca:"Similac",  nombre:"Similac 2 5HMO",       g:800, g30:5.2, siman:1320.38,ahorro:1320.38,kielsa:1269.69},
+    {id:"sim_2_350",marca:"Similac",  nombre:"Similac 2 5HMO",       g:350, g30:5.2, siman:574,    ahorro:574,    kielsa:573.83 },
+    {id:"enf_2_900",marca:"Enfamil",  nombre:"Enfamil Promental 2",  g:900, g30:4.7, siman:1518.35,ahorro:1518.35,kielsa:1518.35},
+    {id:"enf_2_375",marca:"Enfamil",  nombre:"Enfamil Promental 2",  g:375, g30:4.7, siman:597.74, ahorro:698.15, kielsa:698.15 },
+    {id:"nan_2_900",marca:"NAN",      nombre:"NAN Optipro 2",        g:900, g30:4.3, siman:865,    ahorro:865,    kielsa:865    },
+    {id:"nan_2_350",marca:"NAN",      nombre:"NAN Optipro 2",        g:350, g30:4.6, siman:378,    ahorro:378.01, kielsa:378.01 },
+    {id:"nul_2_900",marca:"Nutrilon", nombre:"Nutrilon 2",           g:900, g30:4.8, siman:750.34, ahorro:750.33, kielsa:749.02 },
+    {id:"nbn_2_800",marca:"Nutriben", nombre:"Nutriben 2 Pro Alfa",  g:800, g30:4.4, siman:790.28, ahorro:820,    kielsa:790.05 },
+    {id:"nbn_2_400",marca:"Nutriben", nombre:"Nutriben 2 Pro Alfa",  g:400, g30:4.4, siman:ND,     ahorro:460,    kielsa:460    },
+  ],
+  e3_trad:[
+    {id:"sim_3",   marca:"Similac",  nombre:"Similac 3 HMO",          g:800,  g30:5.2, siman:1082.40,ahorro:1082.40,kielsa:982.67 },
+    {id:"enf_3",   marca:"Enfamil",  nombre:"Enfagrow Promental 3",   g:1000, g30:5.0, siman:1121.85,ahorro:1121.85,kielsa:1121.85},
+    {id:"nan_3",   marca:"NAN",      nombre:"NAN 3 Optipro HMO",      g:800,  g30:4.6, siman:675,    ahorro:675,    kielsa:675    },
+    {id:"nbn_3",   marca:"Nutriben", nombre:"Nutriben Crecimiento 3", g:800,  g30:4.9, siman:721,    ahorro:716.74, kielsa:670    },
+  ],
+};
+
+const MESES_TRAD  = {E1:6,  E2:6,  E3:24};
+const MESES_HIDRO = {E1:12, E2:0,  E3:24};
+const ML_DIA = {E1:600, E2:500, E3:350};
+
+const COLOR = {
+  "Similac":"#3F58A7","Similac Rice":"#00A0DF",
+  "Enfamil":"#e8821a","Nutramigen":"#008fbd",
+  "NAN":"#A9A5D1","Alfare":"#E7B0D1",
+  "Nutrilon":"#E7B0D1","Nutrilon Pepti":"#E7B0D1",
+  "Nutriben":"#00A0DF","Nutriben Arroz":"#8CC8ED","Nutriben Hidrol":"#BADDF4",
+};
+const MARCA_BASE = {
+  "Similac Rice":"Similac","Nutramigen":"Enfamil","Alfare":"NAN",
+  "Nutrilon Pepti":"Nutrilon","Nutriben Arroz":"Nutriben","Nutriben Hidrol":"Nutriben",
+};
+const TIPOS_LABEL = {trad:"Tradicional",hidro:"Hidrolizado",sl:"Sin Lactosa",soya:"Soya",conf:"Confort"};
+
+let currentTipo = "trad", currentPresent = "grande", barChartInst = null;
+
+// ── UTILS ──────────────────────────────────────────────
+function bestPrice(p) { return Math.min(...[p.siman,p.ahorro,p.kielsa].filter(v=>v!==null)); }
+function bestFarm(p)  { const m={"Simán":p.siman,"Del Ahorro":p.ahorro,"Kielsa":p.kielsa}; let mn=Infinity,f=""; for(const[k,v] of Object.entries(m)) if(v!==null&&v<mn){mn=v;f=k;} return f; }
+function fmt(n)       { return "L " + Math.round(n).toLocaleString("es-HN"); }
+function cpg(p)       { return bestPrice(p)/p.g; }
+
+// Costo mensual real: ml_dia * (g30/30ml) * 30dias * (L/g_envase)
+function cMens(p, etapa) {
+  const gMes = ML_DIA[etapa] * p.g30;  // ml_dia * g30 = g/mes
+  return cpg(p) * gMes;
+}
+function cToma(p) { return cpg(p) * p.g30; }  // costo por 30ml preparados
+
+function filtrar(lista) {
+  const g=lista.filter(p=>p.g>=750), s=lista.filter(p=>p.g<750);
+  if(currentPresent==="grande"&&g.length>0) return g;
+  if(currentPresent==="pequena"&&s.length>0) return s;
+  return lista;
+}
+function getMarcas() { const seen={},r=[]; for(const p of DATOS["e1_"+currentTipo]) if(!seen[p.marca]){seen[p.marca]=true;r.push(p.marca);} return r; }
+function getMeses()  { return (currentTipo==="hidro"||currentTipo==="soya"||currentTipo==="conf")?MESES_HIDRO:MESES_TRAD; }
+
+function bestOf(lista, marca) {
+  const f=lista.filter(p=>p.marca===marca);
+  return f.length ? f.reduce((b,p)=>(!b||cToma(p)<cToma(b))?p:b,null) : null;
+}
+
+function calcData(marca) {
+  const meses=getMeses(), base=MARCA_BASE[marca]||marca;
+  const listaE1=filtrar(DATOS["e1_"+currentTipo].filter(p=>p.marca===marca));
+  const pE1=listaE1.reduce((b,p)=>(!b||cToma(p)<cToma(b))?p:b,null)
+          ||DATOS["e1_"+currentTipo].find(p=>p.marca===marca);
+  let pE2=null;
+  if(meses.E2>0){const l=filtrar(DATOS.e2_trad);pE2=bestOf(l,base)||bestOf(DATOS.e2_trad,base)||l.reduce((b,p)=>(!b||cToma(p)<cToma(b))?p:b,null);}
+  const lE3=filtrar(DATOS.e3_trad);
+  const pE3=bestOf(lE3,base)||bestOf(DATOS.e3_trad,base)||lE3.reduce((b,p)=>(!b||cToma(p)<cToma(b))?p:b,null);
+  const mE1=cMens(pE1,"E1"), mE2=pE2?cMens(pE2,"E2"):0, mE3=cMens(pE3,"E3");
+  const tE1=mE1*meses.E1, tE2=mE2*meses.E2, tE3=mE3*meses.E3;
+  return{pE1,pE2,pE3,meses,mE1,mE2,mE3,tE1,tE2,tE3,total:tE1+tE2+tE3};
+}
+
+// ── DISPLAY NAMES ──────────────────────────────────────
+function displayName(m) {
+  if(m==="Nutriben Arroz")  return `Nutriben <span class="sub-badge" style="background:#8CC8ED22;color:#8CC8ED;border:1px solid #8CC8ED44">🌾 ARROZ</span>`;
+  if(m==="Nutriben Hidrol") return `Nutriben <span class="sub-badge" style="background:#BADDF422;color:#BADDF4;border:1px solid #BADDF444">⚗️ PROT. HIDROL.</span>`;
+  if(m==="Nutrilon Pepti")  return `Nutrilon <span class="sub-badge" style="background:#E7B0D122;color:#E7B0D1;border:1px solid #E7B0D144">PEPTI</span>`;
+  return m;
+}
+function displayNameShort(m) {
+  const map={"Nutriben Arroz":"Nutriben (Arroz)","Nutriben Hidrol":"Nutriben (Hidrol.)","Nutrilon Pepti":"Nutrilon Pepti"};
+  return map[m]||m;
+}
+function presTag(g) {
+  const big=g>=750,bg=big?"#061525":"#1a1a2a",col=big?"#8CC8ED":"#A9A5D1",bc=big?"#00A0DF":"#4a3a8a";
+  return `<span class="pres-tag" style="background:${bg};color:${col};border:1px solid ${bc}">${big?"🅱 GRANDE":"🅰 PEQUEÑA"} · ${g}g</span>`;
+}
+
+// ── G30 INFO PANEL ─────────────────────────────────────
+function buildG30Panel() {
+  const lista = DATOS["e1_"+currentTipo];
+  document.getElementById("g30-display").innerHTML = lista.map(p => {
+    const c = COLOR[p.marca]||"#6b7280";
+    return `<div class="g30-row">
+      <div class="g30-prod"><span style="color:${c};font-weight:700">${displayNameShort(p.marca)}</span> · ${p.nombre} · ${p.g}g</div>
+      <div class="g30-val">${p.g30.toFixed(2)}g<span style="font-size:.65rem;color:#4a7a9a;font-family:'Barlow',sans-serif;font-weight:400">/30ml</span></div>
+    </div>`;
+  }).join("");
+}
+
+// ── SETTERS ────────────────────────────────────────────
+function setTipo(el,tipo){currentTipo=tipo;document.querySelectorAll(".btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");buildG30Panel();render();}
+function setPresent(p){currentPresent=p;document.getElementById("pb-grande").classList.toggle("active",p==="grande");document.getElementById("pb-pequena").classList.toggle("active",p==="pequena");render();}
+function setTab(el,tab){document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("sec-"+tab).classList.add("active");}
+
+// ── RENDER COMPARATIVO ─────────────────────────────────
+function renderComparativo() {
+  const marcas=getMarcas(),meses=getMeses(),isHidro=currentTipo==="hidro";
+  const datos=marcas.map(m=>({m,d:calcData(m)}));
+  datos.sort((a,b)=>a.d.total-b.d.total);
+  const winner=datos[0].m,minTotal=datos[0].d.total;
+
+  document.getElementById("scenario-desc").innerHTML=
+    `Escenario: <strong style="color:#00A0DF">E1 ${TIPOS_LABEL[currentTipo]}</strong>`+
+    ((currentTipo==="hidro"||currentTipo==="soya"||currentTipo==="conf")?` <span style="color:#00A0DF">(12 meses · sin E2)</span>`:" → E2 Tradicional")+
+    ` → E3 Tradicional &nbsp;·&nbsp; Presentación: <strong style="color:#8CC8ED">${currentPresent==="grande"?"Grande (800-1000g)":"Pequeña (350-400g)"}</strong>`;
+  document.getElementById("hidro-note").style.display=isHidro?"block":"none";
+
+  const cols=Math.min(marcas.length,3);
+  const grid=document.getElementById("brand-cards");
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+
+  grid.innerHTML=datos.map(({m:marca,d})=>{
+    const c=COLOR[marca]||"#6b7280",isW=marca===winner;
+    const base=MARCA_BASE[marca]||marca;
+    const e2Block=(!isHidro&&d.pE2)?`
+      <div class="etapa-label">Etapa 2 · 6-12m · Tradicional</div>
+      <div class="prod-name">${d.pE2.nombre}${d.pE2.marca!==base?` <span style="color:#e8821a;font-size:.68rem">(→ ${d.pE2.marca})</span>`:""}</div>
+      ${presTag(d.pE2.g)}
+      <div style="font-size:.68rem;color:#00A0DF;margin-bottom:4px">⚗️ ${d.pE2.g30.toFixed(2)}g / 30ml</div>
+      <div class="cost-row"><span class="cost-label">Mensual</span><span class="cost-val" style="color:${c}">${fmt(d.mE2)}</span></div>
+      <div class="cost-sub">6 meses: ${fmt(d.tE2)}</div>
+      <div class="divider"></div>`:"";
+    return `<div class="brand-card${isW?" winner":""}" style="border-color:${isW?c:c+"44"};background:${isW?c+"16":"#ffffff"}">
+      <div style="margin-bottom:12px"><span class="brand-dot" style="background:${c}"></span><span class="brand-name" style="color:${c}">${displayName(marca)}</span></div>
+      <div class="etapa-label">Etapa 1 · 0-${meses.E1}m · ${TIPOS_LABEL[currentTipo]}</div>
+      <div class="prod-name">${d.pE1.nombre}</div>
+      ${presTag(d.pE1.g)}
+      <div style="font-size:.68rem;color:#00A0DF;margin-bottom:4px">⚗️ ${d.pE1.g30.toFixed(2)}g / 30ml · Mejor precio: ${bestFarm(d.pE1)}</div>
+      <div class="cost-row"><span class="cost-label">Mensual</span><span class="cost-val" style="color:${c}">${fmt(d.mE1)}</span></div>
+      <div class="cost-sub">${meses.E1} meses: ${fmt(d.tE1)}</div>
+      <div class="divider"></div>
+      ${e2Block}
+      <div class="etapa-label">Etapa 3 · 12-36m · Tradicional</div>
+      <div class="prod-name">${d.pE3.nombre}${d.pE3.marca!==(MARCA_BASE[marca]||marca)?` <span style="color:#e8821a;font-size:.68rem">(→ ${d.pE3.marca})</span>`:""}</div>
+      ${presTag(d.pE3.g)}
+      <div style="font-size:.68rem;color:#00A0DF;margin-bottom:4px">⚗️ ${d.pE3.g30.toFixed(2)}g / 30ml</div>
+      <div class="cost-row"><span class="cost-label">Mensual</span><span class="cost-val" style="color:${c}">${fmt(d.mE3)}</span></div>
+      <div class="cost-sub">24 meses: ${fmt(d.tE3)}</div>
+      <div class="divider"></div>
+      <div class="total-box" style="background:${c}14;border-color:${c}50">
+        <div class="total-label" style="color:${c}">Total invertido 0–36 meses</div>
+        <div class="total-amount" style="color:${c}">${fmt(d.total)}</div>
+        <div style="font-size:.72rem;color:#4a7a9a;margin-top:3px">~${fmt(d.total/36)}/mes promedio</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("ranking-strip").innerHTML=datos.map(({m:marca,d},i)=>{
+    const c=COLOR[marca]||"#6b7280";
+    return `<div class="rank-card" style="background:${i===0?c+"20":"#f0f6fb"};border-color:${i===0?c+"60":"#c8dff0"}">
+      <div style="font-size:.65rem;font-weight:800;color:${c};text-transform:uppercase">#${i+1}</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:#1a2a3e">${displayNameShort(marca)}</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;color:${c}">${fmt(d.total)}</div>
+      ${i>0?`<div style="font-size:.7rem;color:#e8821a;margin-top:2px">+${fmt(d.total-minTotal)} vs menor</div>`:""}
+    </div>`;
+  }).join("");
+}
+
+// ── RENDER GRÁFICA ─────────────────────────────────────
+function renderGrafica() {
+  const marcas=getMarcas(),isHidro=currentTipo==="hidro";
+  const m12=(currentTipo==="hidro"||currentTipo==="soya"||currentTipo==="conf");
+const dsE1={label:`E1 (0-${m12?12:6}m)`,backgroundColor:"#3F58A7",data:[]};
+  const dsE2={label:"E2 (6-12m)",backgroundColor:"#00A0DF",data:[]};
+  const dsE3={label:"E3 (12-36m)",backgroundColor:"#FAA334",data:[]};
+  marcas.forEach(m=>{const d=calcData(m);dsE1.data.push(Math.round(d.tE1));dsE2.data.push(Math.round(d.tE2));dsE3.data.push(Math.round(d.tE3));});
+  const datasets=m12?[dsE1,dsE3]:[dsE1,dsE2,dsE3];
+  if(barChartInst){barChartInst.destroy();barChartInst=null;}
+  barChartInst=new Chart(document.getElementById("barChart").getContext("2d"),{
+    type:"bar",data:{labels:marcas.map(m=>displayNameShort(m)),datasets},
+    options:{responsive:true,
+      plugins:{legend:{labels:{color:"#2a5a7a",font:{family:"Barlow",size:12}}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(ctx.raw)}`}}},
+      scales:{x:{stacked:true,ticks:{color:"#2a5a7a",font:{family:"Barlow",size:11}},grid:{color:"#e8f2f8"}},
+              y:{stacked:true,ticks:{color:"#3a6a8a",callback:v=>"L"+Math.round(v/1000)+"k"},grid:{color:"#e8f2f8"}}}}
+  });
+  const isH=(currentTipo==="hidro"||currentTipo==="soya"||currentTipo==="conf");
+  const hdrs=isH
+    ?`<th style="text-align:left">Marca</th><th>E1 Mens.</th><th>E1 Total 12m</th><th style="color:#5a8aaa">E2 —</th><th>E3 Mens.</th><th>E3 Total 24m</th><th>TOTAL 36m</th>`
+    :`<th style="text-align:left">Marca</th><th>E1 Mens.</th><th>E1 Total 6m</th><th>E2 Mens.</th><th>E2 Total 6m</th><th>E3 Mens.</th><th>E3 Total 24m</th><th>TOTAL 36m</th>`;
+  const rows=marcas.map(m=>{
+    const d=calcData(m),c=COLOR[m]||"#6b7280";
+    const e2=isH?`<td class="num" style="color:#5a8aaa">—</td>`:`<td class="num" style="color:${c}">${fmt(d.mE2)}</td><td class="num">${fmt(d.tE2)}</td>`;
+    return `<tr><td style="color:${c};font-weight:700">${displayNameShort(m)}</td>
+      <td class="num" style="color:${c}">${fmt(d.mE1)}</td><td class="num">${fmt(d.tE1)}</td>
+      ${e2}
+      <td class="num" style="color:${c}">${fmt(d.mE3)}</td><td class="num">${fmt(d.tE3)}</td>
+      <td class="num" style="color:${c};font-weight:800">${fmt(d.total)}</td></tr>`;
+  }).join("");
+  document.getElementById("sum-table-wrap").innerHTML=`<table><thead><tr>${hdrs}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── RENDER DETALLE ─────────────────────────────────────
+function renderDetalle() {
+  const lista=DATOS["e1_"+currentTipo].map(p=>({...p,mejor:bestPrice(p),farm:bestFarm(p),lpg:cpg(p),mensE1:Math.round(cMens(p,"E1"))})).sort((a,b)=>a.mensE1-b.mensE1);
+  document.getElementById("detalle-sub").textContent=`Tipo: ${TIPOS_LABEL[currentTipo]} · Ordenado por menor costo mensual E1 real (precio/g × g30 × ml/día)`;
+  const fmtP=v=>v===null?"N/D":`L ${v.toFixed(2)}`;
+  const rows=lista.map((p,i)=>{
+    const c=COLOR[p.marca]||"#6b7280",isB=i===0,isW=i===lista.length-1;
+    return `<tr style="${i===0?`background:${c}12`:""}">
+      <td style="text-align:right;color:#4a7a9a;font-weight:700">${i+1}</td>
+      <td style="color:${c};font-weight:700">${displayNameShort(p.marca)}</td>
+      <td style="color:#4a7a9a">${p.nombre}</td>
+      <td>${presTag(p.g)}</td>
+      <td style="color:${p.siman===p.mejor?"#FAA334":"#6b8aa0"}">${fmtP(p.siman)}</td>
+      <td style="color:${p.ahorro===p.mejor?"#FAA334":"#6b8aa0"}">${fmtP(p.ahorro)}</td>
+      <td style="color:${p.kielsa===p.mejor?"#FAA334":"#6b8aa0"}">${fmtP(p.kielsa)}</td>
+      <td style="color:#FAA334;font-weight:700">L ${p.mejor.toFixed(2)}</td>
+      <td style="color:#1a6a9a;font-size:.75rem">${p.farm}</td>
+      <td class="num" style="color:#00A0DF">${p.g30.toFixed(2)}</td>
+      <td class="num" style="color:${isB?"#00A0DF":isW?"#f87171":"#5a8aaa"}">${fmt(p.mensE1)}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("detalle-table-wrap").innerHTML=`<table>
+    <thead><tr>
+      <th>#</th><th style="text-align:left">Marca</th><th style="text-align:left">Producto</th><th>Gramos</th>
+      <th>Simán</th><th>Del Ahorro</th><th>Kielsa</th>
+      <th>Mejor Precio</th><th>Farmacia</th><th style="color:#00A0DF">g/30ml</th><th>Mensual E1</th>
+    </tr></thead><tbody>${rows}</tbody>
+  </table>`;
+  const mn=lista[0],mx=lista[lista.length-1],diff=mx.mensE1-mn.mensE1;
+  document.getElementById("insight-cards").innerHTML=`
+    <div class="insight-card" style="border-color:#00A0DF">
+      <div style="font-size:.68rem;font-weight:700;color:#8CC8ED;letter-spacing:.08em;margin-bottom:5px">✅ MENOR COSTO MENSUAL E1</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:${COLOR[mn.marca]||"#00A0DF"}">${displayNameShort(mn.marca)}</div>
+      <div style="font-size:.75rem;color:#2a5a7a;margin-bottom:4px">${mn.nombre}</div>
+      <div style="font-size:.9rem;font-weight:700;color:#8CC8ED">${fmt(mn.mensE1)}/mes</div>
+      <div style="font-size:.7rem;color:#1a6a9a">${mn.g30.toFixed(2)}g/30ml · ${mn.farm}</div>
+    </div>
+    <div class="insight-card" style="border-color:#4a3a8a">
+      <div style="font-size:.68rem;font-weight:700;color:#A9A5D1;letter-spacing:.08em;margin-bottom:5px">📊 DIFERENCIA MÁX VS MÍN</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:#A9A5D1">${fmt(diff)}/mes</div>
+      <div style="font-size:.75rem;color:#8a88cc">diferencia mensual en E1</div>
+      <div style="font-size:.9rem;font-weight:700;color:#A9A5D1">${fmt(diff*6)} en 6 meses</div>
+    </div>
+    <div class="insight-card" style="border-color:#8a3a00">
+      <div style="font-size:.68rem;font-weight:700;color:#FAA334;letter-spacing:.08em;margin-bottom:5px">⚠️ MAYOR COSTO MENSUAL E1</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:${COLOR[mx.marca]||"#e8821a"}">${displayNameShort(mx.marca)}</div>
+      <div style="font-size:.75rem;color:#2a5a7a;margin-bottom:4px">${mx.nombre}</div>
+      <div style="font-size:.9rem;font-weight:700;color:#FAA334">${fmt(mx.mensE1)}/mes</div>
+    </div>`;
+}
+
+// ── RENDER AHORRO ──────────────────────────────────────
+const EQUIV = [
+  {icon:"⚡",label:"meses de energía eléctrica",  unitCost:3000, unit:"mes",       ref:"ENEE abril 2026 · consumo promedio hogar HN"},
+  {icon:"💧",label:"meses de agua potable (SANAA)",unitCost:300,  unit:"mes",       ref:"SANAA Tegucigalpa 2026"},
+  {icon:"🛒",label:"canastas básicas de alimentos", unitCost:12770,unit:"canasta",  ref:"STSS Canasta Básica abril 2025"},
+  {icon:"👶",label:"meses de pañales",              unitCost:950,  unit:"mes",       ref:"Mercado hondureño 2026"},
+  {icon:"🩺",label:"consultas pediátricas privadas",unitCost:1000, unit:"consulta",  ref:"Consulta pediátrica privada HN 2026"},
+  {icon:"⛽",label:"tanques de gasolina",            unitCost:1400, unit:"tanque",    ref:"Precio combustible HN 2026"},
+  {icon:"🎓",label:"matrículas escolares",           unitCost:3500, unit:"matrícula", ref:"Escuelas privadas básicas HN"},
+  {icon:"💊",label:"meses de vitaminas",             unitCost:500,  unit:"mes",       ref:"Suplementos mercado HN 2026"},
+];
+
+function renderAhorro() {
+  const marcas = getMarcas();
+  const isHidro = currentTipo === "hidro";
+
+  // Find Nutriben variants
+  const nutribens = marcas.filter(m => m==="Nutriben"||m.startsWith("Nutriben "));
+  if (!nutribens.length) {
+    document.getElementById("ahorro-content").innerHTML =
+      `<div style="padding:40px;text-align:center;color:#4a7a9a">Nutriben no está disponible en este escenario.</div>`;
+    return;
+  }
+
+  // Cheapest Nutriben variant
+  const nSorted = nutribens.map(m=>({m,d:calcData(m)})).sort((a,b)=>a.d.total-b.d.total);
+  const nutribenMarca = nSorted[0].m;
+  const nutribenTotal = nSorted[0].d.total;
+
+  // Rivals: Similac AND Enfamil always shown when available, plus others
+  const rivalOrder = isHidro
+    ? ["Similac Rice","Nutramigen","Alfare","Nutrilon Pepti"]
+    : ["Similac","Enfamil","NAN","Nutrilon"];
+
+  const rivals = [];
+  for (const rk of rivalOrder) {
+    if (marcas.includes(rk)) {
+      const d = calcData(rk);
+      const saving = d.total - nutribenTotal;
+      if (saving > 0) rivals.push({marca:rk, total:d.total, saving});
+    }
+  }
+
+  if (!rivals.length) {
+    document.getElementById("ahorro-content").innerHTML =
+      `<div style="padding:30px 0;text-align:center;color:#4a7a9a">
+        En este escenario Nutriben no resulta más económica que los competidores disponibles.
+      </div>`;
+    return;
+  }
+
+  rivals.sort((a,b)=>b.saving-a.saving);
+  const maxSaving = rivals[0].saving;
+
+  let out = `<div style="margin-bottom:20px">
+    <div style="font-size:.7rem;font-weight:800;letter-spacing:.12em;color:#00A0DF;text-transform:uppercase;margin-bottom:4px">💡 EL AHORRO DE ELEGIR NUTRIBEN</div>
+    <div style="font-size:.8rem;color:#4a7a9a;line-height:1.6;max-width:760px">
+      Costo total a 36 meses: <strong style="color:#00A0DF">${displayNameShort(nutribenMarca)}</strong> vs cada competidor principal.
+      El ahorro se traduce en gastos reales del hogar hondureño con precios de mayo 2026.
+    </div>
+  </div>`;
+
+  for (const {marca, total, saving} of rivals) {
+    const c = COLOR[marca]||"#6b7280";
+    const pct = (saving/total*100).toFixed(1);
+    const barW = Math.round((saving/maxSaving)*100);
+
+    out += `<div class="ahorro-vs" style="border-color:${c}40;background:${c}08">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <div>
+          <div style="font-size:.65rem;color:#4a7a9a;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">
+            NUTRIBEN vs ${displayNameShort(marca).toUpperCase()} — ahorro en 36 meses
+          </div>
+          <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:.65rem;color:#00A0DF;font-weight:700;letter-spacing:.08em">NUTRIBEN</div>
+              <div class="ahorro-brand" style="color:#00A0DF">${fmt(nutribenTotal)}</div>
+            </div>
+            <div style="font-size:1.4rem;color:#5a8aaa;align-self:center">vs</div>
+            <div>
+              <div style="font-size:.65rem;color:${c};font-weight:700;letter-spacing:.08em">${displayNameShort(marca).toUpperCase()}</div>
+              <div class="ahorro-brand" style="color:${c}">${fmt(total)}</div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:.65rem;color:#FAA334;font-weight:700;letter-spacing:.1em;text-transform:uppercase">AHORRO TOTAL</div>
+          <div class="ahorro-amount" style="color:#FAA334">${fmt(saving)}</div>
+          <div style="font-size:.75rem;color:#9a5a10;margin-top:2px">${pct}% menos · ~${fmt(saving/36)}/mes</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:${barW}%;background:linear-gradient(90deg,#FAA33460,#FAA334)"></div>
+      </div>
+      <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:12px">Con ese ahorro los padres podrían cubrir:</div>
+      <div class="equiv-grid">`;
+
+    for (const eq of EQUIV) {
+      const qty = saving / eq.unitCost;
+      const qtyInt = Math.floor(qty);
+      if (qtyInt < 1) continue;
+      const pctFill = Math.min((qty%1)*100, 100);
+      out += `<div class="equiv-card">
+          <span class="equiv-icon">${eq.icon}</span>
+          <div class="equiv-qty" style="color:#FAA334">${qtyInt >= 1000 ? qtyInt.toLocaleString("es-HN") : qtyInt}</div>
+          <div class="equiv-label">${eq.label}</div>
+          <div class="equiv-cost" style="color:#4a7a9a">${fmt(eq.unitCost)}/${eq.unit}</div>
+          <div style="height:3px;border-radius:2px;background:#c8dff0;margin-top:6px;overflow:hidden">
+            <div style="height:100%;width:${pctFill}%;background:#FAA33460"></div>
+          </div>
+        </div>`;
+    }
+
+    out += `</div>
+      <div class="ahorro-note">
+        📌 Fuentes: Tarifa ENEE abril 2026 (L 5.32/kWh) · SANAA Tegucigalpa · 
+        Canasta Básica STSS abril 2025 (L 12,770) · Precios mercado hondureño 2026.
+      </div>
+    </div>`;
+  }
+
+  // Final highlight: biggest saving vs most expensive rival
+  const best = rivals[0];
+  out += `<div style="padding:24px;border-radius:14px;background:linear-gradient(135deg,#001e50,#0033A1);border:1px solid #003070;text-align:center;margin-top:4px">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:#1a2a3e;letter-spacing:.04em;margin-bottom:6px">
+      ELIGIENDO NUTRIBEN EN LUGAR DE ${displayNameShort(best.marca).toUpperCase()}
+    </div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:2.4rem;font-weight:800;color:#ffffff;line-height:1;margin-bottom:14px">
+      ${fmt(best.saving)} de ahorro en 3 años
+    </div>
+    <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap">
+      ${[
+        {val:Math.floor(best.saving/1100), label:"meses de energía eléctrica", icon:"⚡"},
+        {val:Math.floor(best.saving/300),  label:"meses de agua potable",      icon:"💧"},
+        {val:Math.floor(best.saving/400),  label:"consultas pediátricas",      icon:"🩺"},
+        {val:Math.floor(best.saving/950),  label:"meses de pañales",           icon:"👶"},
+      ].map(x=>`<div style="text-align:center">
+        <div style="font-size:1.6rem">${x.icon}</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:800;color:#8CC8ED">${x.val}</div>
+        <div style="font-size:.72rem;color:#1a6aaa;max-width:110px;line-height:1.4">${x.label}</div>
+      </div>`).join("")}
+    </div>
+  </div>`;
+
+  document.getElementById("ahorro-content").innerHTML = out;
+}
+
+function render() { renderComparativo(); renderGrafica(); renderDetalle(); renderAhorro(); }
+
+buildG30Panel();
+render();
+</script>
+</body>
+</html>
