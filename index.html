@@ -94,7 +94,7 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
     <div style="background:linear-gradient(135deg,#00A0DF,#0077a8);border-radius:10px;padding:8px 12px;font-size:1.8rem">🍼</div>
     <div>
       <h1>SIMULADOR DE GASTO EN FÓRMULA INFANTIL</h1>
-      <div class="sub">PRECIOS REALES · 19/05/2026 · FARMACIAS SIMÁN · DEL AHORRO · KIELSA · HONDURAS</div>
+      <div class="sub">PRECIOS REALES · 24/12/2026 · FARMACIAS SIMÁN · DEL AHORRO · KIELSA · HONDURAS</div>
     </div>
   </div>
   <div style="max-width:1200px;margin:10px auto 0">
@@ -183,7 +183,7 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
 </div>
 
 <footer>
-  Precios: Analisis_precios_HN.xlsx · 19/05/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras<br/>
+  Precios: Historial_Precios.xlsx · 24/12/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras<br/>
   g/30ml: valores oficiales de prospecto · Soya/Confort: 12m sin E2 · Consulta pediátrica L 1,000 · Energía L 3,000/mes<br/>
   Uso educativo — Fuerza de ventas · Comunidad médica
 </footer>
@@ -191,63 +191,63 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
 
 <script>
 // ══════════════════════════════════════════════════════
-// DATOS — Analisis_precios_HN.xlsx 19/05/2026
+// DATOS — Historial_Precios.xlsx 24/12/2026 (Promental 2 descontinuado: Promental 1 cubre 0-12m)
 // g30: gramos/30ml EXACTOS del prospecto (col "Preparacion")
 // ══════════════════════════════════════════════════════
 const ND = null;
 const DATOS = {
   e1_trad:[
-    {id:"sim_t_800", marca:"Similac",  nombre:"Similac 1 5HMO",        g:800, g30:4.2, siman:1364.25,ahorro:1364.25,kielsa:ND     },
-    {id:"sim_t_350", marca:"Similac",  nombre:"Similac 1 5HMO",        g:350, g30:4.2, siman:589,    ahorro:589,    kielsa:588.83 },
-    {id:"enf_t_800", marca:"Enfamil",  nombre:"Enfamil Promental 1",   g:800, g30:4.4, siman:1356.10,ahorro:1356.10,kielsa:1356.10},
-    {id:"enf_t_400", marca:"Enfamil",  nombre:"Enfamil Promental 1",   g:400, g30:4.4, siman:670.75, ahorro:670.75, kielsa:670.75 },
-    {id:"nan_t_900", marca:"NAN",      nombre:"NAN Optipro 1",         g:900, g30:4.3, siman:920,    ahorro:920,    kielsa:920    },
-    {id:"nan_t_350", marca:"NAN",      nombre:"NAN Optipro 1",         g:350, g30:4.3, siman:408.50, ahorro:408.50, kielsa:408.50 },
-    {id:"nul_t_400", marca:"Nutrilon", nombre:"Nutrilon 1",            g:400, g30:4.6, siman:529,    ahorro:526.50, kielsa:526.50 },
-    {id:"nbn_t_800", marca:"Nutriben", nombre:"Nutriben 1 Pro Alfa",   g:800, g30:4.3, siman:890.46, ahorro:890.46, kielsa:889.99 },
-    {id:"nbn_t_400", marca:"Nutriben", nombre:"Nutriben 1 Pro Alfa",   g:400, g30:4.3, siman:550,    ahorro:528.49, kielsa:528.51 },
+    {id:"sim_t_800", marca:"Similac",  nombre:"Similac 1 5HMO",        g:800, g30:4.2, siman:1380.39,ahorro:1352.65,kielsa:1352.65},
+    {id:"sim_t_350", marca:"Similac",  nombre:"Similac 1 5HMO",        g:350, g30:4.2, siman:636.89,ahorro:624.34,kielsa:624.34},
+    {id:"enf_t_800", marca:"Enfamil",  nombre:"Enfamil Promental 1",   g:800, g30:4.4, siman:1411.05,ahorro:1383.25,kielsa:1383.25},
+    {id:"enf_t_400", marca:"Enfamil",  nombre:"Enfamil Promental 1",   g:400, g30:4.4, siman:698.05,ahorro:684.30,kielsa:684.30},
+    {id:"nan_t_900", marca:"NAN",      nombre:"NAN Optipro 1",         g:900, g30:4.3, siman:1051.22,ahorro:1030.50,kielsa:1030.50},
+    {id:"nan_t_350", marca:"NAN",      nombre:"NAN Optipro 1",         g:350, g30:4.3, siman:454.46,ahorro:445.50,kielsa:445.50},
+    {id:"nul_t_400", marca:"Nutrilon", nombre:"Nutrilon 1",            g:400, g30:4.6, siman:539.85,ahorro:553.55,kielsa:526.50},
+    {id:"nbn_t_800", marca:"Nutriben", nombre:"Nutriben 1 Pro Alfa",   g:800, g30:4.3, siman:1034.75,ahorro:1018.24,kielsa:1018.25},
+    {id:"nbn_t_400", marca:"Nutriben", nombre:"Nutriben 1 Pro Alfa",   g:400, g30:4.3, siman:561.28,ahorro:528.49,kielsa:528.51},
   ],
   e1_hidro:[
-    {id:"sim_h",   marca:"Similac Rice",    nombre:"Similac Rice HMO",          g:400, g30:4.52,siman:1238.50,ahorro:1238.50,kielsa:1238.33},
-    {id:"enf_h",   marca:"Nutramigen",      nombre:"Nutramigen Premium",         g:357, g30:4.5, siman:1103.35,ahorro:1103.34,kielsa:1103.35},
-    {id:"nan_h",   marca:"Alfare",          nombre:"NAN Alfare",                 g:400, g30:4.4, siman:ND,     ahorro:1031.85,kielsa:965.90 },
-    {id:"nul_h",   marca:"Nutrilon Pepti",  nombre:"Nutrilon Pepti Junior",      g:400, g30:4.2, siman:1088.50,ahorro:1088.15,kielsa:ND    },
-    {id:"nbna_h",  marca:"Nutriben Arroz",  nombre:"Nutriben Arroz Hidrolizado", g:400, g30:4.4, siman:1252.55,ahorro:1079.60,kielsa:1043.50},
-    {id:"nbnh_h",  marca:"Nutriben Hidrol", nombre:"Nutriben Hidrolizada 1",     g:400, g30:4.5, siman:951.79, ahorro:962.24, kielsa:950.20 },
+    {id:"sim_h",   marca:"Similac Rice",    nombre:"Similac Rice HMO",          g:400, g30:4.52,siman:1301.81,ahorro:1275.66,kielsa:1275.65},
+    {id:"enf_h",   marca:"Nutramigen",      nombre:"Nutramigen Premium",         g:357, g30:4.5, siman:1108.00,ahorro:1103.34,kielsa:1103.35},
+    {id:"nan_h",   marca:"Alfare",          nombre:"NAN Alfare",                 g:400, g30:4.4, siman:1031.85,ahorro:976.35,kielsa:965.90},
+    {id:"nul_h",   marca:"Nutrilon Pepti",  nombre:"Nutrilon Pepti Junior",      g:400, g30:4.2, siman:1110.83,ahorro:1088.15,kielsa:1088.15},
+    {id:"nbna_h",  marca:"Nutriben Arroz",  nombre:"Nutriben Arroz Hidrolizado", g:400, g30:4.4, siman:1097.00,ahorro:1079.60,kielsa:1079.03},
+    {id:"nbnh_h",  marca:"Nutriben Hidrol", nombre:"Nutriben Hidrolizada 1",     g:400, g30:4.5, siman:1106.81,ahorro:1089.21,kielsa:1089.21},
   ],
   e1_sl:[
-    {id:"sim_sl",  marca:"Similac",  nombre:"Similac Sensitive SL",   g:375, g30:4.4, siman:705.13, ahorro:705.13, kielsa:677.44 },
-    {id:"enf_sl",  marca:"Enfamil",  nombre:"Enfamil Sin Lactosa",    g:400, g30:4.3, siman:730.60, ahorro:730.60, kielsa:730.60 },
-    {id:"nan_sl",  marca:"NAN",      nombre:"NAN Sin Lactosa",        g:400, g30:4.4, siman:469.15, ahorro:475.35, kielsa:475.35 },
-    {id:"nbn_sl",  marca:"Nutriben", nombre:"Nutriben Sin Lactosa 1", g:400, g30:4.5, siman:574.03, ahorro:574.03, kielsa:567.79 },
+    {id:"sim_sl",  marca:"Similac",  nombre:"Similac Sensitive SL",   g:375, g30:4.4, siman:719.58,ahorro:699.12,kielsa:699.12},
+    {id:"enf_sl",  marca:"Enfamil",  nombre:"Enfamil Sin Lactosa",    g:400, g30:4.3, siman:782.87,ahorro:767.45,kielsa:767.45},
+    {id:"nan_sl",  marca:"NAN",      nombre:"NAN Sin Lactosa",        g:400, g30:4.4, siman:602.37,ahorro:590.50,kielsa:590.50},
+    {id:"nbn_sl",  marca:"Nutriben", nombre:"Nutriben Sin Lactosa 1", g:400, g30:4.5, siman:681.94,ahorro:674.69,kielsa:674.69},
   ],
   e1_soya:[
-    {id:"sim_so",  marca:"Similac",  nombre:"Similac Isomil Soya",   g:400, g30:4.5, siman:595.83, ahorro:595.83, kielsa:595.66 },
-    {id:"nbn_so",  marca:"Nutriben", nombre:"Nutriben Soja 1",       g:400, g30:4.4, siman:618.58, ahorro:615.11, kielsa:615.50 },
+    {id:"sim_so",  marca:"Similac",  nombre:"Similac Isomil Soya",   g:400, g30:4.5, siman:711.09,ahorro:696.81,kielsa:696.80},
+    {id:"nbn_so",  marca:"Nutriben", nombre:"Nutriben Soja 1",       g:400, g30:4.4, siman:662.50,ahorro:658.54,kielsa:658.54},
   ],
   e1_conf:[
-    {id:"sim_c",   marca:"Similac",  nombre:"Similac Total Comfort",  g:820, g30:4.4, siman:1594.30,ahorro:1406.91,kielsa:1405.59},
-    {id:"enf_c",   marca:"Enfamil",  nombre:"Enfamil Promental CF",   g:800, g30:4.4, siman:1517.85,ahorro:1517.85,kielsa:1517.85},
-    {id:"nan_c",   marca:"NAN",      nombre:"NAN Confort",            g:800, g30:4.4, siman:1135,   ahorro:1135,   kielsa:1135   },
-    {id:"nul_c",   marca:"Nutrilon", nombre:"Omneo Nutrilon Confort", g:900, g30:4.6, siman:1222.50,ahorro:1055.30,kielsa:1055.30},
-    {id:"nbn_c",   marca:"Nutriben", nombre:"Nutriben Confort 1",     g:800, g30:4.6, siman:963.54, ahorro:1050,   kielsa:1050   },
+    {id:"sim_c",   marca:"Similac",  nombre:"Similac Total Comfort",  g:820, g30:4.4, siman:1521.29,ahorro:1491.32,kielsa:1491.32},
+    {id:"enf_c",   marca:"Enfamil",  nombre:"Enfamil Promental CF",   g:800, g30:4.4, siman:1602.48,ahorro:1570.90,kielsa:1570.90},
+    {id:"nan_c",   marca:"NAN",      nombre:"NAN Confort",            g:800, g30:4.4, siman:1259.82,ahorro:1235.00,kielsa:1111.50},
+    {id:"nul_c",   marca:"Nutrilon", nombre:"Omneo Nutrilon Confort", g:900, g30:4.6, siman:1242.47,ahorro:1279.85,kielsa:1279.85},
+    {id:"nbn_c",   marca:"Nutriben", nombre:"Nutriben Confort 1",     g:800, g30:4.6, siman:1245.54,ahorro:1395.80,kielsa:1243.15},
   ],
   e2_trad:[
-    {id:"sim_2_800",marca:"Similac",  nombre:"Similac 2 5HMO",       g:800, g30:5.2, siman:1320.38,ahorro:1320.38,kielsa:1269.69},
-    {id:"sim_2_350",marca:"Similac",  nombre:"Similac 2 5HMO",       g:350, g30:5.2, siman:574,    ahorro:574,    kielsa:573.83 },
-    {id:"enf_2_900",marca:"Enfamil",  nombre:"Enfamil Promental 2",  g:900, g30:4.7, siman:1518.35,ahorro:1518.35,kielsa:1518.35},
-    {id:"enf_2_375",marca:"Enfamil",  nombre:"Enfamil Promental 2",  g:375, g30:4.7, siman:597.74, ahorro:698.15, kielsa:698.15 },
-    {id:"nan_2_900",marca:"NAN",      nombre:"NAN Optipro 2",        g:900, g30:4.3, siman:865,    ahorro:865,    kielsa:865    },
-    {id:"nan_2_350",marca:"NAN",      nombre:"NAN Optipro 2",        g:350, g30:4.6, siman:378,    ahorro:378.01, kielsa:378.01 },
-    {id:"nul_2_900",marca:"Nutrilon", nombre:"Nutrilon 2",           g:900, g30:4.8, siman:750.34, ahorro:750.33, kielsa:749.02 },
-    {id:"nbn_2_800",marca:"Nutriben", nombre:"Nutriben 2 Pro Alfa",  g:800, g30:4.4, siman:790.28, ahorro:820,    kielsa:790.05 },
-    {id:"nbn_2_400",marca:"Nutriben", nombre:"Nutriben 2 Pro Alfa",  g:400, g30:4.4, siman:ND,     ahorro:460,    kielsa:460    },
+    {id:"sim_2_800",marca:"Similac",  nombre:"Similac 2 5HMO",       g:800, g30:5.2, siman:1323.04,ahorro:1296.43,kielsa:1296.43},
+    {id:"sim_2_350",marca:"Similac",  nombre:"Similac 2 5HMO",       g:350, g30:5.2, siman:585.77,ahorro:591.22,kielsa:574.00},
+    {id:"enf_2_800",marca:"Enfamil",  nombre:"Enfamil Promental 1 (0-12m)", g:800, g30:4.4, siman:1411.05,ahorro:1383.25,kielsa:1383.25},
+    {id:"enf_2_400",marca:"Enfamil",  nombre:"Enfamil Promental 1 (0-12m)", g:400, g30:4.4, siman:698.05,ahorro:684.30,kielsa:684.30},
+    {id:"nan_2_900",marca:"NAN",      nombre:"NAN Optipro 2",        g:900, g30:4.3, siman:972.16,ahorro:953.01,kielsa:953.00},
+    {id:"nan_2_350",marca:"NAN",      nombre:"NAN Optipro 2",        g:350, g30:4.6, siman:420.28,ahorro:412.00,kielsa:412.00},
+    {id:"nul_2_900",marca:"Nutrilon", nombre:"Nutrilon 2",           g:900, g30:4.8, siman:750.34,ahorro:1109.20,kielsa:1109.20},
+    {id:"nbn_2_800",marca:"Nutriben", nombre:"Nutriben 2 Pro Alfa",  g:800, g30:4.4, siman:965.53,ahorro:917.00,kielsa:915.15},
+    {id:"nbn_2_400",marca:"Nutriben", nombre:"Nutriben 2 Pro Alfa",  g:400, g30:4.4, siman:ND,ahorro:515.35,kielsa:604.98},
   ],
   e3_trad:[
-    {id:"sim_3",   marca:"Similac",  nombre:"Similac 3 HMO",          g:800,  g30:5.2, siman:1082.40,ahorro:1082.40,kielsa:982.67 },
-    {id:"enf_3",   marca:"Enfamil",  nombre:"Enfagrow Promental 3",   g:1000, g30:5.0, siman:1121.85,ahorro:1121.85,kielsa:1121.85},
-    {id:"nan_3",   marca:"NAN",      nombre:"NAN 3 Optipro HMO",      g:800,  g30:4.6, siman:675,    ahorro:675,    kielsa:675    },
-    {id:"nbn_3",   marca:"Nutriben", nombre:"Nutriben Crecimiento 3", g:800,  g30:4.9, siman:721,    ahorro:716.74, kielsa:670    },
+    {id:"sim_3",   marca:"Similac",  nombre:"Similac 3 HMO",          g:800,  g30:5.2, siman:1012.19,ahorro:1103.94,kielsa:991.83},
+    {id:"enf_3",   marca:"Enfamil",  nombre:"Enfagrow Promental 3",   g:1000, g30:5.0, siman:1196.58,ahorro:1173.00,kielsa:1173.00},
+    {id:"nan_3",   marca:"NAN",      nombre:"NAN 3 Optipro HMO",      g:800,  g30:4.6, siman:714.07,ahorro:700.01,kielsa:700.00},
+    {id:"nbn_3",   marca:"Nutriben", nombre:"Nutriben Crecimiento 3", g:800,  g30:4.9, siman:728.50,ahorro:716.74,kielsa:716.16},
   ],
 };
 
