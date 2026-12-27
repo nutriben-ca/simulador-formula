@@ -345,11 +345,17 @@ function setPresent(p){currentPresent=p;document.getElementById("pb-grande").cla
 function setTab(el,tab){document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.getElementById("sec-"+tab).classList.add("active");}
 
 // ── RENDER COMPARATIVO ─────────────────────────────────
+// Orden visual del comparador: Nutriben junto a sus competidores directos (Enfamil, Similac) arriba;
+// Nestlé (NAN) y Nutricia (Nutrilon) abajo. El ranking por precio (#1, #2…) sigue aparte, sin tocar este orden.
+const GROUP_RANK={Nutriben:0,Enfamil:1,Similac:1,NAN:2,Nutrilon:2};
+const groupOf=m=>{const r=GROUP_RANK[MARCA_BASE[m]||m];return r===undefined?99:r};
+
 function renderComparativo() {
   const marcas=getMarcas(),meses=getMeses(),isHidro=currentTipo==="hidro";
   const datos=marcas.map(m=>({m,d:calcData(m)}));
-  datos.sort((a,b)=>a.d.total-b.d.total);
-  const winner=datos[0].m,minTotal=datos[0].d.total;
+  const datosPrecio=[...datos].sort((a,b)=>a.d.total-b.d.total);
+  const winner=datosPrecio[0].m,minTotal=datosPrecio[0].d.total;
+  const datosCards=[...datos].sort((a,b)=>groupOf(a.m)-groupOf(b.m));
 
   document.getElementById("scenario-desc").innerHTML=
     `Escenario: <strong style="color:#00A0DF">E1 ${TIPOS_LABEL[currentTipo]}</strong>`+
@@ -361,7 +367,7 @@ function renderComparativo() {
   const grid=document.getElementById("brand-cards");
   grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
 
-  grid.innerHTML=datos.map(({m:marca,d})=>{
+  grid.innerHTML=datosCards.map(({m:marca,d})=>{
     const c=COLOR[marca]||"#6b7280",isW=marca===winner;
     const base=MARCA_BASE[marca]||marca;
     const e2Block=(!isHidro&&d.pE2)?`
@@ -397,7 +403,7 @@ function renderComparativo() {
     </div>`;
   }).join("");
 
-  document.getElementById("ranking-strip").innerHTML=datos.map(({m:marca,d},i)=>{
+  document.getElementById("ranking-strip").innerHTML=datosPrecio.map(({m:marca,d},i)=>{
     const c=COLOR[marca]||"#6b7280";
     return `<div class="rank-card" style="background:${i===0?c+"20":"#f0f6fb"};border-color:${i===0?c+"60":"#c8dff0"}">
       <div style="font-size:.65rem;font-weight:800;color:${c};text-transform:uppercase">#${i+1}</div>
