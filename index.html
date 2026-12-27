@@ -187,8 +187,8 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
 <div id="sec-wa" class="section">
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
     <div>
-      <div class="ctrl-label" style="margin-bottom:4px">Comparar Nutriben contra</div>
-      <select id="wa-rival-sel" style="padding:9px 12px;border-radius:8px;border:1px solid #c8dff0;font-size:.85rem" onchange="WA_RIVAL=this.value;renderWA()"></select>
+      <div class="ctrl-label" style="margin-bottom:4px">Comparar Nutriben contra (elige 1 o más)</div>
+      <div id="wa-rival-sel" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     </div>
     <button id="wa-share-btn" onclick="shareWA()" style="margin-left:auto;background:#25D366;color:#fff;border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:8px">📲 Descargar / enviar por WhatsApp</button>
   </div>
@@ -664,7 +664,13 @@ function renderAhorro() {
 function render() { renderComparativo(); renderGrafica(); renderDetalle(); renderAhorro(); renderWA(); }
 
 // ── COMPARAR 1 A 1 PARA ENVIAR (WhatsApp) ─────────────
-let WA_RIVAL=null;
+let WA_RIVALS=[];
+function toggleWARival(m){
+  const i=WA_RIVALS.indexOf(m);
+  if(i>=0){if(WA_RIVALS.length>1)WA_RIVALS.splice(i,1);} // siempre deja al menos 1 competidor elegido
+  else WA_RIVALS.push(m);
+  renderWA();
+}
 function renderWA(){
   const marcas=getMarcas(),isHidro=currentTipo==="hidro",meses=getMeses();
   const nutribens=marcas.filter(m=>m==="Nutriben"||m.startsWith("Nutriben "));
@@ -676,21 +682,31 @@ function renderWA(){
   const rivalOrder=isHidro?["Similac Rice","Nutramigen","Alfare","Nutrilon Pepti"]:["Similac","Enfamil","NAN","Nutrilon"];
   const avail=rivalOrder.filter(m=>marcas.includes(m));
   if(!avail.length){card.innerHTML=`<div style="padding:30px 0;text-align:center;color:#4a7a9a">No hay competidores disponibles en este escenario.</div>`;sel.innerHTML="";btn.style.display="none";return}
-  if(!avail.includes(WA_RIVAL))WA_RIVAL=avail[0];
-  sel.innerHTML=avail.map(m=>`<option value="${m}" ${m===WA_RIVAL?"selected":""}>${displayNameShort(m)}</option>`).join("");
+  WA_RIVALS=WA_RIVALS.filter(m=>avail.includes(m));
+  if(!WA_RIVALS.length)WA_RIVALS=avail.slice(0,Math.min(2,avail.length));
+  sel.innerHTML=avail.map(m=>{
+    const on=WA_RIVALS.includes(m),c=COLOR[m]||"#6b7280";
+    return`<button type="button" onclick="toggleWARival('${m}')" style="padding:7px 14px;border-radius:999px;border:2px solid ${on?c:"#c8dff0"};background:${on?c+"18":"#fff"};color:${on?c:"#4a7a9a"};font-weight:700;font-size:.8rem;cursor:pointer">${on?"✓ ":""}${displayNameShort(m)}</button>`;
+  }).join("");
   btn.style.display="";
-  const rival=WA_RIVAL,rd=calcData(rival),saving=rd.total-nd.total,c=COLOR[rival]||"#6b7280";
   const nc="#00A0DF";
-  const etapaRow=(label,pn,pr,mn,mr)=>`<tr>
-      <td style="padding:5px 4px;font-size:.68rem;color:#4a7a9a">${label}</td>
-      <td style="padding:5px 4px;font-size:.72rem;font-weight:700;color:${nc};text-align:right">${fmt(mn)}</td>
-      <td style="padding:5px 4px;font-size:.72rem;font-weight:700;color:${c};text-align:right">${fmt(mr)}</td>
+  const rivalsData=WA_RIVALS.map(m=>({m,d:calcData(m),c:COLOR[m]||"#6b7280"})).map(r=>({...r,saving:r.d.total-nd.total}));
+  const anySaving=rivalsData.some(r=>r.saving>0);
+  const etapaRow=(label)=>`<tr>
+      <td style="padding:5px 4px;font-size:.68rem;color:#4a7a9a">${label.label}</td>
+      <td style="padding:5px 4px;font-size:.72rem;font-weight:700;color:${nc};text-align:right">${fmt(label.mn)}</td>
+      ${rivalsData.map((r,i)=>`<td style="padding:5px 4px;font-size:.72rem;font-weight:700;color:${r.c};text-align:right">${fmt(label.mr[i])}</td>`).join("")}
     </tr>`;
-  let rows=etapaRow(`Etapa 1 · 0-${meses.E1}m`,nd.pE1,rd.pE1,nd.mE1,rd.mE1);
-  if(!isHidro&&nd.pE2&&rd.pE2)rows+=etapaRow("Etapa 2 · 6-12m",nd.pE2,rd.pE2,nd.mE2,rd.mE2);
-  rows+=etapaRow("Etapa 3 · 12-36m",nd.pE3,rd.pE3,nd.mE3,rd.mE3);
-  const equivs=EQUIV.map(eq=>({...eq,qty:Math.floor(saving/eq.unitCost)})).filter(e=>e.qty>=1).sort((a,b)=>b.qty-a.qty).slice(0,4);
-  const pct=(saving/rd.total*100).toFixed(0);
+  const rowsData=[
+    {label:`Etapa 1 · 0-${meses.E1}m`,mn:nd.mE1,mr:rivalsData.map(r=>r.d.mE1)},
+  ];
+  if(!isHidro&&nd.pE2)rowsData.push({label:"Etapa 2 · 6-12m",mn:nd.mE2,mr:rivalsData.map(r=>r.d.mE2)});
+  rowsData.push({label:"Etapa 3 · 12-36m",mn:nd.mE3,mr:rivalsData.map(r=>r.d.mE3)});
+  const rows=rowsData.map(etapaRow).join("");
+  // El ahorro motivador se calcula contra el rival más caro de los elegidos (el escenario más favorable a mostrar)
+  const maxSaving=rivalsData.reduce((m,r)=>Math.max(m,r.saving),0);
+  const worstRival=rivalsData.reduce((b,r)=>r.saving>(b?.saving??-Infinity)?r:b,null);
+  const equivs=EQUIV.map(eq=>({...eq,qty:Math.floor(maxSaving/eq.unitCost)})).filter(e=>e.qty>=1).sort((a,b)=>b.qty-a.qty).slice(0,4);
   card.innerHTML=`
     <div style="margin-bottom:14px;border-bottom:2px solid #eef4fa;padding-bottom:12px">
       <div style="font-size:.65rem;color:#FAA334;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">💙 Pensando en la familia de su paciente</div>
@@ -701,23 +717,28 @@ function renderWA(){
       <thead><tr>
         <td></td>
         <td style="text-align:right;padding:4px;font-size:.72rem;font-weight:800;color:${nc};text-transform:uppercase">${displayNameShort(nutribenMarca)}</td>
-        <td style="text-align:right;padding:4px;font-size:.72rem;font-weight:800;color:${c};text-transform:uppercase">${displayNameShort(rival)}</td>
+        ${rivalsData.map(r=>`<td style="text-align:right;padding:4px;font-size:.72rem;font-weight:800;color:${r.c};text-transform:uppercase">${displayNameShort(r.m)}</td>`).join("")}
       </tr></thead>
       <tbody>${rows}</tbody>
       <tfoot><tr style="border-top:2px solid #eef4fa">
         <td style="padding:7px 4px;font-size:.72rem;font-weight:800;color:#1a2a3e">Total 36 meses</td>
         <td style="padding:7px 4px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;color:${nc}">${fmt(nd.total)}</td>
-        <td style="padding:7px 4px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;color:${c}">${fmt(rd.total)}</td>
+        ${rivalsData.map(r=>`<td style="padding:7px 4px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;color:${r.c}">${fmt(r.d.total)}</td>`).join("")}
       </tr></tfoot>
     </table>
-    ${saving>0?`
-    <div style="background:linear-gradient(135deg,#001e50,#0033A1);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px">
-      <div style="font-size:.65rem;color:#8CC8ED;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Esto es lo que esta familia podría ahorrarse</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;color:#fff;line-height:1">${fmt(saving)}</div>
-      <div style="font-size:.7rem;color:#bcd8f0;margin-top:2px">${pct}% menos en 36 meses · ~${fmt(saving/36)}/mes que podrían destinar a otras necesidades del niño</div>
+    ${anySaving?`
+    <div style="background:linear-gradient(135deg,#001e50,#0033A1);border-radius:14px;padding:16px;margin-bottom:14px">
+      <div style="font-size:.65rem;color:#8CC8ED;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;text-align:center">Esto es lo que esta familia podría ahorrarse</div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        ${rivalsData.map(r=>`<div style="text-align:center">
+          <div style="font-size:.62rem;color:#bcd8f0;text-transform:uppercase;font-weight:700">vs ${displayNameShort(r.m)}</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;line-height:1.1">${r.saving>0?fmt(r.saving):"—"}</div>
+          ${r.saving>0?`<div style="font-size:.62rem;color:#bcd8f0">${(r.saving/r.d.total*100).toFixed(0)}% menos</div>`:""}
+        </div>`).join("")}
+      </div>
     </div>
     ${equivs.length?`
-    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:8px">💡 Ese ahorro alcanzaría para que la familia cubra, por ejemplo:</div>
+    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:8px">💡 Ese ahorro (vs ${displayNameShort(worstRival.m)}) alcanzaría para que la familia cubra, por ejemplo:</div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">
       ${equivs.map(eq=>`<div style="background:#fff8ec;border:1px solid #FAA33440;border-radius:10px;padding:8px 10px;text-align:center">
         <div style="font-size:1.1rem">${eq.icon}</div>
@@ -728,7 +749,7 @@ function renderWA(){
     <div style="background:#eef7f0;border:1px solid #16A34A40;border-radius:12px;padding:12px 14px;font-size:.74rem;color:#166534;line-height:1.5;margin-bottom:4px">
       👩‍⚕️ Doctor(a): su recomendación puede aliviar esta carga económica y ayudar a que la familia de su paciente destine ese ahorro a lo que su hijo(a) más necesita.
     </div>
-    `:`<div style="padding:14px;text-align:center;color:#4a7a9a;font-size:.78rem">En este escenario ${displayNameShort(rival)} resulta igual o más económica.</div>`}
+    `:`<div style="padding:14px;text-align:center;color:#4a7a9a;font-size:.78rem">En este escenario los competidores elegidos resultan igual o más económicos.</div>`}
     <div style="font-size:.6rem;color:#9ab0c2;text-align:center;margin-top:8px">Precios: Historial_Precios.xlsx · 24/12/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras · Uso educativo, fuerza de ventas</div>
   `;
 }
@@ -741,7 +762,7 @@ async function shareWA(){
     const canvas=await html2canvas(card,{backgroundColor:"#ffffff",scale:2,useCORS:true});
     await new Promise(resolve=>canvas.toBlob(async blob=>{
       if(!blob){resolve();return}
-      const rivalName=(WA_RIVAL||"comparativo").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+      const rivalName=(WA_RIVALS.join("-")||"comparativo").toLowerCase().replace(/[^a-z0-9]+/g,"-");
       const fname=`nutriben-vs-${rivalName}.png`;
       const file=new File([blob],fname,{type:"image/png"});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
