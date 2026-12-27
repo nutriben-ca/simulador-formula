@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <title>Simulador Fórmula Infantil — Honduras 2026</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -139,6 +140,7 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
   <button class="tab" onclick="setTab(this,'grafica')">📈 Gráfica 36 Meses</button>
   <button class="tab" onclick="setTab(this,'detalle')">🔍 Detalle Precio / g</button>
   <button class="tab" onclick="setTab(this,'ahorro')">💡 ¿Qué hacer con el ahorro?</button>
+  <button class="tab" onclick="setTab(this,'wa')">📲 Comparar y enviar</button>
 </div>
 
 <div id="sec-comparativo" class="section active">
@@ -180,6 +182,20 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
 
 <div id="sec-ahorro" class="section">
   <div id="ahorro-content"></div>
+</div>
+
+<div id="sec-wa" class="section">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+    <div>
+      <div class="ctrl-label" style="margin-bottom:4px">Comparar Nutriben contra</div>
+      <select id="wa-rival-sel" style="padding:9px 12px;border-radius:8px;border:1px solid #c8dff0;font-size:.85rem" onchange="WA_RIVAL=this.value;renderWA()"></select>
+    </div>
+    <button id="wa-share-btn" onclick="shareWA()" style="margin-left:auto;background:#25D366;color:#fff;border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:8px">📲 Descargar / enviar por WhatsApp</button>
+  </div>
+  <div style="font-size:.72rem;color:#4a7a9a;margin-bottom:14px">Una sola página, lista para que el visitador se la envíe al médico. En un celular con WhatsApp instalado, el botón abre directo el menú de compartir.</div>
+  <div style="background:#eef4fa;border-radius:16px;padding:16px;display:flex;justify-content:center">
+    <div id="wa-card" style="background:#ffffff;width:100%;max-width:560px;border-radius:16px;padding:22px;box-shadow:0 2px 14px rgba(0,51,161,.1)"></div>
+  </div>
 </div>
 
 <footer>
@@ -645,7 +661,97 @@ function renderAhorro() {
   document.getElementById("ahorro-content").innerHTML = out;
 }
 
-function render() { renderComparativo(); renderGrafica(); renderDetalle(); renderAhorro(); }
+function render() { renderComparativo(); renderGrafica(); renderDetalle(); renderAhorro(); renderWA(); }
+
+// ── COMPARAR 1 A 1 PARA ENVIAR (WhatsApp) ─────────────
+let WA_RIVAL=null;
+function renderWA(){
+  const marcas=getMarcas(),isHidro=currentTipo==="hidro",meses=getMeses();
+  const nutribens=marcas.filter(m=>m==="Nutriben"||m.startsWith("Nutriben "));
+  const sel=document.getElementById("wa-rival-sel"),btn=document.getElementById("wa-share-btn");
+  const card=document.getElementById("wa-card");
+  if(!nutribens.length){card.innerHTML=`<div style="padding:40px;text-align:center;color:#4a7a9a">Nutriben no está disponible en este escenario.</div>`;sel.innerHTML="";btn.style.display="none";return}
+  const nSorted=nutribens.map(m=>({m,d:calcData(m)})).sort((a,b)=>a.d.total-b.d.total);
+  const nutribenMarca=nSorted[0].m,nd=nSorted[0].d;
+  const rivalOrder=isHidro?["Similac Rice","Nutramigen","Alfare","Nutrilon Pepti"]:["Similac","Enfamil","NAN","Nutrilon"];
+  const avail=rivalOrder.filter(m=>marcas.includes(m));
+  if(!avail.length){card.innerHTML=`<div style="padding:30px 0;text-align:center;color:#4a7a9a">No hay competidores disponibles en este escenario.</div>`;sel.innerHTML="";btn.style.display="none";return}
+  if(!avail.includes(WA_RIVAL))WA_RIVAL=avail[0];
+  sel.innerHTML=avail.map(m=>`<option value="${m}" ${m===WA_RIVAL?"selected":""}>${displayNameShort(m)}</option>`).join("");
+  btn.style.display="";
+  const rival=WA_RIVAL,rd=calcData(rival),saving=rd.total-nd.total,c=COLOR[rival]||"#6b7280";
+  const nc="#00A0DF";
+  const etapaRow=(label,pn,pr,mn,mr)=>`<tr>
+      <td style="padding:5px 4px;font-size:.68rem;color:#4a7a9a">${label}</td>
+      <td style="padding:5px 4px;font-size:.72rem;font-weight:700;color:${nc};text-align:right">${fmt(mn)}</td>
+      <td style="padding:5px 4px;font-size:.72rem;font-weight:700;color:${c};text-align:right">${fmt(mr)}</td>
+    </tr>`;
+  let rows=etapaRow(`Etapa 1 · 0-${meses.E1}m`,nd.pE1,rd.pE1,nd.mE1,rd.mE1);
+  if(!isHidro&&nd.pE2&&rd.pE2)rows+=etapaRow("Etapa 2 · 6-12m",nd.pE2,rd.pE2,nd.mE2,rd.mE2);
+  rows+=etapaRow("Etapa 3 · 12-36m",nd.pE3,rd.pE3,nd.mE3,rd.mE3);
+  const equivs=EQUIV.map(eq=>({...eq,qty:Math.floor(saving/eq.unitCost)})).filter(e=>e.qty>=1).sort((a,b)=>b.qty-a.qty).slice(0,4);
+  const pct=(saving/rd.total*100).toFixed(0);
+  card.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;border-bottom:2px solid #eef4fa;padding-bottom:12px">
+      <div style="width:10px;height:10px;border-radius:50%;background:${nc}"></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:#0033A1">Comparativo de costos — Nutribén</div>
+    </div>
+    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:12px">Escenario: ${TIPOS_LABEL[currentTipo]} · Presentación ${currentPresent==="grande"?"Grande":"Pequeña"} · 0 a 36 meses</div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
+      <thead><tr>
+        <td></td>
+        <td style="text-align:right;padding:4px;font-size:.72rem;font-weight:800;color:${nc};text-transform:uppercase">${displayNameShort(nutribenMarca)}</td>
+        <td style="text-align:right;padding:4px;font-size:.72rem;font-weight:800;color:${c};text-transform:uppercase">${displayNameShort(rival)}</td>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr style="border-top:2px solid #eef4fa">
+        <td style="padding:7px 4px;font-size:.72rem;font-weight:800;color:#1a2a3e">Total 36 meses</td>
+        <td style="padding:7px 4px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;color:${nc}">${fmt(nd.total)}</td>
+        <td style="padding:7px 4px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;color:${c}">${fmt(rd.total)}</td>
+      </tr></tfoot>
+    </table>
+    ${saving>0?`
+    <div style="background:linear-gradient(135deg,#001e50,#0033A1);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px">
+      <div style="font-size:.65rem;color:#8CC8ED;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Ahorro eligiendo Nutribén</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;color:#fff;line-height:1">${fmt(saving)}</div>
+      <div style="font-size:.7rem;color:#bcd8f0;margin-top:2px">${pct}% menos en 36 meses · ~${fmt(saving/36)}/mes</div>
+    </div>
+    ${equivs.length?`
+    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:8px">💡 Con ese ahorro, los padres podrían cubrir:</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px">
+      ${equivs.map(eq=>`<div style="background:#fff8ec;border:1px solid #FAA33440;border-radius:10px;padding:8px 10px;text-align:center">
+        <div style="font-size:1.1rem">${eq.icon}</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;color:#FAA334;font-size:1.1rem">${eq.qty.toLocaleString("es-HN")}</div>
+        <div style="font-size:.62rem;color:#4a7a9a;line-height:1.3">${eq.label}</div>
+      </div>`).join("")}
+    </div>`:""}
+    `:`<div style="padding:14px;text-align:center;color:#4a7a9a;font-size:.78rem">En este escenario ${displayNameShort(rival)} resulta igual o más económica.</div>`}
+    <div style="font-size:.6rem;color:#9ab0c2;text-align:center;margin-top:6px">Precios: Historial_Precios.xlsx · 24/12/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras · Uso educativo, fuerza de ventas</div>
+  `;
+}
+
+async function shareWA(){
+  const btn=document.getElementById("wa-share-btn"),card=document.getElementById("wa-card");
+  if(typeof html2canvas==="undefined"){alert("No se pudo cargar el generador de imagen. Revisa tu conexión e intenta de nuevo.");return}
+  const prevTxt=btn.textContent;btn.textContent="Generando…";btn.disabled=true;
+  try{
+    const canvas=await html2canvas(card,{backgroundColor:"#ffffff",scale:2,useCORS:true});
+    await new Promise(resolve=>canvas.toBlob(async blob=>{
+      if(!blob){resolve();return}
+      const rivalName=(WA_RIVAL||"comparativo").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+      const fname=`nutriben-vs-${rivalName}.png`;
+      const file=new File([blob],fname,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:"Comparativo Nutribén",text:"Comparativo de costos Nutribén"});resolve();return}catch(e){/* el usuario canceló o falló: cae a la descarga */}
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      resolve();
+    },"image/png"));
+  }catch(e){alert("No se pudo generar la imagen: "+e.message)}
+  btn.textContent=prevTxt;btn.disabled=false;
+}
 
 buildG30Panel();
 render();
