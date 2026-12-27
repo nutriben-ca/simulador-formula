@@ -192,7 +192,7 @@ footer{margin-top:30px;padding:14px 0;border-top:1px solid #d8ebf5;font-size:.72
     </div>
     <button id="wa-share-btn" onclick="shareWA()" style="margin-left:auto;background:#25D366;color:#fff;border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:8px">📲 Descargar / enviar por WhatsApp</button>
   </div>
-  <div style="font-size:.72rem;color:#4a7a9a;margin-bottom:14px">Una sola página, lista para que el visitador se la envíe al médico. En un celular con WhatsApp instalado, el botón abre directo el menú de compartir.</div>
+  <div style="font-size:.72rem;color:#4a7a9a;margin-bottom:14px">Pensada para generar empatía con el paciente: una sola página que el visitador le envía al médico por WhatsApp, mostrando lo que representa para la familia el costo de la fórmula — no solo cifras de venta. En un celular con WhatsApp instalado, el botón abre directo el menú de compartir.</div>
   <div style="background:#eef4fa;border-radius:16px;padding:16px;display:flex;justify-content:center">
     <div id="wa-card" style="background:#ffffff;width:100%;max-width:560px;border-radius:16px;padding:22px;box-shadow:0 2px 14px rgba(0,51,161,.1)"></div>
   </div>
@@ -692,12 +692,12 @@ function renderWA(){
   const equivs=EQUIV.map(eq=>({...eq,qty:Math.floor(saving/eq.unitCost)})).filter(e=>e.qty>=1).sort((a,b)=>b.qty-a.qty).slice(0,4);
   const pct=(saving/rd.total*100).toFixed(0);
   card.innerHTML=`
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;border-bottom:2px solid #eef4fa;padding-bottom:12px">
-      <div style="width:10px;height:10px;border-radius:50%;background:${nc}"></div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:#0033A1">Comparativo de costos — Nutribén</div>
+    <div style="margin-bottom:14px;border-bottom:2px solid #eef4fa;padding-bottom:12px">
+      <div style="font-size:.65rem;color:#FAA334;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">💙 Pensando en la familia de su paciente</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:#0033A1;line-height:1.2">La fórmula infantil es uno de los gastos más pesados del presupuesto familiar en los primeros 3 años</div>
     </div>
-    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:12px">Escenario: ${TIPOS_LABEL[currentTipo]} · Presentación ${currentPresent==="grande"?"Grande":"Pequeña"} · 0 a 36 meses</div>
-    <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
+    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:10px">Escenario: ${TIPOS_LABEL[currentTipo]} · Presentación ${currentPresent==="grande"?"Grande":"Pequeña"} · 0 a 36 meses</div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:16px">
       <thead><tr>
         <td></td>
         <td style="text-align:right;padding:4px;font-size:.72rem;font-weight:800;color:${nc};text-transform:uppercase">${displayNameShort(nutribenMarca)}</td>
@@ -712,21 +712,24 @@ function renderWA(){
     </table>
     ${saving>0?`
     <div style="background:linear-gradient(135deg,#001e50,#0033A1);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px">
-      <div style="font-size:.65rem;color:#8CC8ED;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Ahorro eligiendo Nutribén</div>
+      <div style="font-size:.65rem;color:#8CC8ED;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Esto es lo que esta familia podría ahorrarse</div>
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;color:#fff;line-height:1">${fmt(saving)}</div>
-      <div style="font-size:.7rem;color:#bcd8f0;margin-top:2px">${pct}% menos en 36 meses · ~${fmt(saving/36)}/mes</div>
+      <div style="font-size:.7rem;color:#bcd8f0;margin-top:2px">${pct}% menos en 36 meses · ~${fmt(saving/36)}/mes que podrían destinar a otras necesidades del niño</div>
     </div>
     ${equivs.length?`
-    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:8px">💡 Con ese ahorro, los padres podrían cubrir:</div>
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px">
+    <div style="font-size:.68rem;color:#4a7a9a;margin-bottom:8px">💡 Ese ahorro alcanzaría para que la familia cubra, por ejemplo:</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">
       ${equivs.map(eq=>`<div style="background:#fff8ec;border:1px solid #FAA33440;border-radius:10px;padding:8px 10px;text-align:center">
         <div style="font-size:1.1rem">${eq.icon}</div>
         <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;color:#FAA334;font-size:1.1rem">${eq.qty.toLocaleString("es-HN")}</div>
         <div style="font-size:.62rem;color:#4a7a9a;line-height:1.3">${eq.label}</div>
       </div>`).join("")}
     </div>`:""}
+    <div style="background:#eef7f0;border:1px solid #16A34A40;border-radius:12px;padding:12px 14px;font-size:.74rem;color:#166534;line-height:1.5;margin-bottom:4px">
+      👩‍⚕️ Doctor(a): su recomendación puede aliviar esta carga económica y ayudar a que la familia de su paciente destine ese ahorro a lo que su hijo(a) más necesita.
+    </div>
     `:`<div style="padding:14px;text-align:center;color:#4a7a9a;font-size:.78rem">En este escenario ${displayNameShort(rival)} resulta igual o más económica.</div>`}
-    <div style="font-size:.6rem;color:#9ab0c2;text-align:center;margin-top:6px">Precios: Historial_Precios.xlsx · 24/12/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras · Uso educativo, fuerza de ventas</div>
+    <div style="font-size:.6rem;color:#9ab0c2;text-align:center;margin-top:8px">Precios: Historial_Precios.xlsx · 24/12/2026 · Farmacias Simán, Del Ahorro, Kielsa — Honduras · Uso educativo, fuerza de ventas</div>
   `;
 }
 
